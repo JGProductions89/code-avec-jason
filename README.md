@@ -9,13 +9,7 @@ et pied de page.
 - `css/style.css` — identité visuelle (noir profond, bleu `#00A2FF`, violet `#B300FF`)
 - `js/main.js` — particules, lignes de code animées, navigation par accolades, terminal interactif
 - `assets/favicon.png` — favicon
-- `assets/logo-code-avec-jason.jpg` — **visuel officiel du logo** (portrait + accolades + signature). **À placer ici** pour que le site affiche correctement le logo, les OG tags et le pied de page.
-
-## Assets manquants à ajouter
-1. `assets/logo-code-avec-jason.jpg` — image fournie (bannière / logo officiel)
-2. (optionnel) `assets/apple-touch-icon.png` — icône 180×180 pour iOS
-
-Sans le logo, les balises `<img>` et les meta Open Graph restent cassées.
+- `assets/Gemini_Generated_Image_qdel4uqdel4uqdel.jpeg` — **visuel officiel du logo** (portrait + accolades + signature)
 
 ## Lancer
 Ouvrir `index.html` dans un navigateur, ou servir le dossier.
