@@ -9,7 +9,7 @@ et pied de page.
 - `css/style.css` — identité visuelle (noir profond, bleu `#00A2FF`, violet `#B300FF`)
 - `js/main.js` — particules, lignes de code animées, navigation par accolades, terminal interactif
 - `assets/favicon.png` — favicon
-- `assets/Gemini_Generated_Image_qdel4uqdel4uqdel.jpeg` — **visuel officiel du logo** (portrait + accolades + signature)
+- `assets/logo-code-avec-jason.jpg.jpeg` — **visuel officiel du logo** (portrait + accolades + signature)
 
 ## Lancer
 Ouvrir `index.html` dans un navigateur, ou servir le dossier.
