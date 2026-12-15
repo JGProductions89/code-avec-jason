@@ -394,6 +394,8 @@
         print("dir      → affiche l'arborescence du projet", "cmd");
         print("tree     → affiche l'arborescence du projet", "cmd");
         print("ls       → alias de dir", "cmd");
+        print("exit     → termine la session du terminal", "cmd");
+        print("start    → ouvre une nouvelle session", "cmd");
         print("clear    → efface la console", "cmd");
       },
       web: () => {
@@ -432,6 +434,17 @@
       },
       tree: () => COMMANDS.dir(),
       ls: () => COMMANDS.dir(),
+      exit: () => {
+        sessionClosed = true;
+        print("La session PowerShell est terminée.", "ok");
+        print('Tapez "start" pour ouvrir une nouvelle session.', "muted");
+        inputEl.placeholder = "Session terminée — tapez start";
+      },
+      start: () => {
+        sessionClosed = false;
+        inputEl.placeholder = "help";
+        print("Nouvelle session PowerShell ouverte.", "ok");
+      },
       clear: () => { outputEl.innerHTML = ""; },
       theme: () => {
         const next = body.classList.contains("theme-light") ? "dark" : "light";
@@ -441,10 +454,16 @@
       }
     };
 
+    let sessionClosed = false;
+
     const run = (raw) => {
       const cmd = raw.trim().toLowerCase();
       if (!cmd) return;
       print("PS C:\\Users\\Jason\\projets> " + raw, "echo");
+      if (sessionClosed && cmd !== "start") {
+        print('Session terminée — tapez "start" pour reprendre.', "err");
+        return;
+      }
       if (COMMANDS[cmd]) {
         COMMANDS[cmd]();
       } else {
