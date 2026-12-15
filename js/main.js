@@ -391,6 +391,9 @@
         print("contact  → coordonnées", "cmd");
         print("theme    → bascule clair / sombre", "cmd");
         print("whoami   → qui êtes-vous ?", "cmd");
+        print("dir      → affiche l'arborescence du projet", "cmd");
+        print("tree     → affiche l'arborescence du projet", "cmd");
+        print("ls       → alias de dir", "cmd");
         print("clear    → efface la console", "cmd");
       },
       web: () => {
@@ -409,6 +412,26 @@
       },
       whoami: () => print("visiteur curieux — bienvenue dans l'univers de Jason { }", "ok"),
       jason: () => print("Jason dit : l'accolade est toujours ouverte { }", "ok"),
+      dir: () => {
+        print("Répertoire : C:\\Users\\Jason\\projets\\code-avec-jason", "muted");
+        print("│", "tree");
+        print("├── .github\\", "tree");
+        print("│   └── workflows\\", "tree");
+        print("│       └── deploy-pages.yml", "tree");
+        print("├── assets\\", "tree");
+        print("│   ├── favicon.png", "tree");
+        print("│   └── logo-code-avec-jason.jpg.jpeg", "tree");
+        print("├── css\\", "tree");
+        print("│   └── style.css", "tree");
+        print("├── js\\", "tree");
+        print("│   └── main.js", "tree");
+        print("├── index.html", "tree");
+        print("└── README.md", "tree");
+        print("", "muted");
+        print("5 dossiers · 6 fichiers", "ok");
+      },
+      tree: () => COMMANDS.dir(),
+      ls: () => COMMANDS.dir(),
       clear: () => { outputEl.innerHTML = ""; },
       theme: () => {
         const next = body.classList.contains("theme-light") ? "dark" : "light";
