@@ -16,7 +16,7 @@
     const light = theme === "light";
     body.classList.toggle("theme-light", light);
     if (themeToggle) {
-      themeToggle.textContent = light ? "☾" : "☀";
+      themeToggle.textContent = light ? "☾ Sombre" : "☀ Clair";
       themeToggle.setAttribute("aria-pressed", String(light));
       themeToggle.setAttribute("aria-label", light ? "Revenir au thème sombre" : "Activer le mode lumière éclair");
     }
@@ -262,11 +262,11 @@
     const panel = document.getElementById(panelId);
     const label = brace.querySelector(".brace__label");
 
-    const activate = () => {
+    const activate = (openPanel = true) => {
       setAccent(accentValue);
       brace.classList.add("is-active");
       if (label) label.classList.add("is-visible");
-      if (panel) {
+      if (panel && openPanel) {
         panel.classList.add("is-open");
         brace.setAttribute("aria-expanded", "true");
       }
@@ -283,44 +283,49 @@
       }
     };
 
-    const deactivate = () => {
+    const deactivate = (closePanel = true) => {
       setAccent("none");
       brace.classList.remove("is-active");
       if (label) label.classList.remove("is-visible");
-      if (panel) {
+      if (panel && closePanel) {
         panel.classList.remove("is-open");
         brace.setAttribute("aria-expanded", "false");
       }
     };
 
-    brace.addEventListener("mouseenter", activate);
-    brace.addEventListener("mouseleave", deactivate);
-    brace.addEventListener("focus", activate);
-    brace.addEventListener("blur", deactivate);
+    // Le survol ne commande que l'effet visuel; le clic natif fonctionne aussi avec Entrée/Espace.
+    brace.addEventListener("mouseenter", () => activate(false));
+    brace.addEventListener("mouseleave", () => deactivate(false));
+    brace.addEventListener("focus", () => activate(false));
+    brace.addEventListener("blur", () => deactivate(false));
 
-    brace.addEventListener("click", (e) => {
-      const targetId = accentValue === "blue" ? "#expertises" : "#expertises";
-      const isOpen = panel && panel.classList.contains("is-open");
-      const isTouch = window.matchMedia("(hover: none)").matches;
-
-      if (isTouch && panel && !isOpen) {
-        e.preventDefault();
-        activate();
-        const siblings = document.querySelectorAll(".sig-panel.is-open, .brace.is-active, .sig-brace.is-active");
-        siblings.forEach((el) => {
-          if (el !== brace && el !== panel) {
-            el.classList.remove("is-open", "is-active");
-            if (el.classList.contains("brace") || el.classList.contains("sig-brace")) {
-              el.setAttribute("aria-expanded", "false");
-              const lbl = el.querySelector(".brace__label");
-              if (lbl) lbl.classList.remove("is-visible");
-            }
-          }
-        });
+    brace.addEventListener("click", () => {
+      if (!panel) {
+        document.querySelector("#expertises")?.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
         return;
       }
-      deactivate();
-      document.querySelector(targetId).scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
+
+      const isOpen = panel.classList.contains("is-open");
+      document.querySelectorAll(".sig-panel").forEach((item) => item.classList.remove("is-open"));
+      document.querySelectorAll(".sig-brace").forEach((item) => item.setAttribute("aria-expanded", "false"));
+
+      if (!isOpen) {
+        panel.classList.add("is-open");
+        brace.classList.add("is-active");
+        brace.setAttribute("aria-expanded", "true");
+        setAccent(accentValue);
+        if (typeof window.__pulse === "function") {
+          const r = brace.getBoundingClientRect();
+          const canvasEl = document.getElementById("particles");
+          if (canvasEl) {
+            const cr = canvasEl.getBoundingClientRect();
+            window.__pulse(r.left + r.width / 2 - cr.left, r.top + r.height / 2 - cr.top);
+          }
+        }
+      } else {
+        brace.classList.remove("is-active");
+        setAccent("none");
+      }
     });
   };
 
