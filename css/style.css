@@ -1243,3 +1243,18 @@ body.theme-light .cursor-ring.hover {
   }
   .brace__path, .sig-brace path { stroke-dashoffset: 0; }
 }
+
+/* ---------------- Équilibre mobile du hero ---------------- */
+
+@media (max-width: 768px) {
+  .hero__watermark,
+  .hero__scanline {
+    display: none;
+  }
+  .hero__particles {
+    opacity: 0.35;
+  }
+  .hero__ring {
+    opacity: 0.6;
+  }
+}
