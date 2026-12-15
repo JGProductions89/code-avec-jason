@@ -1258,3 +1258,15 @@ body.theme-light .cursor-ring.hover {
     opacity: 0.6;
   }
 }
+
+/* ---------------- Section signature : réduire le grand vide ---------------- */
+
+.signature {
+  padding: clamp(48px, 7vw, 88px) clamp(16px, 4vw, 48px);
+}
+.signature .section-head {
+  margin-bottom: clamp(24px, 4vw, 44px);
+}
+.signature__stage {
+  min-height: 300px;
+}
