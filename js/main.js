@@ -219,7 +219,7 @@
     if (e.key !== "Enter") return;
     const raw = termIn.value.trim();
     const cmd = raw.toLowerCase();
-    printLine(`PS C:\\Users\\Jason\\projets> ${raw}`, "#c9a0ff");
+    printLine("PS C:\\Users\\Jason\\projets> " + raw, "#c9a0ff");
     termIn.value = "";
     if (!cmd) return;
     if (cmd === "clear") {
@@ -233,7 +233,7 @@
     if (commands[cmd] !== undefined) {
       if (commands[cmd]) printLine(commands[cmd], "#8bff8b");
     } else {
-      printLine(`Commande inconnue : ${cmd}. Essayez « help ».`, "#ff8b8b");
+      printLine("Commande inconnue : " + cmd + ". Essayez « help ».", "#ff8b8b");
     }
   });
 
@@ -279,7 +279,6 @@
         ctx.fillStyle = `hsla(${p.hue}, 100%, 60%, ${p.a})`;
         ctx.fill();
       }
-      // soft links
       for (let i = 0; i < particles.length; i++) {
         for (let j = i + 1; j < particles.length; j++) {
           const a = particles[i], b = particles[j];
