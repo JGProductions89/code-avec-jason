@@ -9,14 +9,15 @@ et pied de page.
 
 ## Aperçu
 
-![Aperçu du site](docs/screenshot.png)
+Ouvrez le site en ligne : https://jgproductions89.github.io/code-avec-jason/
 
 ## Structure
 - `index.html` — page unique (hero monumental, interaction signature, expertises, contact)
 - `css/style.css` — identité visuelle (noir profond, bleu `#00A2FF`, violet `#B300FF`)
 - `js/main.js` — particules, lignes de code animées, navigation par accolades, terminal interactif
-- `assets/favicon.png` — favicon
-- `assets/logo-code-avec-jason.jpg.jpeg` — **visuel officiel du logo** (portrait + accolades + signature)
+- `assets/favicon-32.png` — favicon (PNG 32×32)
+- `assets/logo-square-480.jpg` / `assets/logo-square-120.jpg` — déclinaisons carrées optimisées du visuel officiel
+- `assets/logo-code-avec-jason.jpg.jpeg` — **visuel officiel du logo** (portrait + accolades + signature, source haute résolution)
 
 ## Lancer
 Ouvrir `index.html` dans un navigateur, ou servir le dossier.

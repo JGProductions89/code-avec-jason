@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jgproductions89.github.io/code-avec-jason/sitemap.xml

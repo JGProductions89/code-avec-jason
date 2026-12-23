@@ -30,7 +30,14 @@
     const max = document.documentElement.scrollHeight - window.innerHeight;
     if (progress && max > 0) progress.style.width = `${Math.min(100, (y / max) * 100)}%`;
   }
-  window.addEventListener("scroll", onScroll, { passive: true });
+  let scrollRaf = null;
+  window.addEventListener("scroll", () => {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = null;
+      onScroll();
+    });
+  }, { passive: true });
   onScroll();
 
   /* ——— Year ——— */
@@ -53,13 +60,26 @@
     document.addEventListener("mouseout", (e) => {
       if (e.target.closest(hoverables)) body.classList.remove("is-cursor-hover");
     });
+    let cursorRaf = null;
+    let idleFrames = 0;
     function loopCursor() {
       cx += (mx - cx) * 0.22;
       cy += (my - cy) * 0.22;
-      cursor.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
-      requestAnimationFrame(loopCursor);
+      if (Math.abs(mx - cx) > 0.1 || Math.abs(my - cy) > 0.1) {
+        cursor.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
+        idleFrames = 0;
+      } else {
+        idleFrames++;
+      }
+      cursorRaf = idleFrames < 60 ? requestAnimationFrame(loopCursor) : null;
     }
-    requestAnimationFrame(loopCursor);
+    window.addEventListener("mousemove", () => {
+      if (!cursorRaf) {
+        idleFrames = 0;
+        cursorRaf = requestAnimationFrame(loopCursor);
+      }
+    }, { passive: true });
+    cursorRaf = requestAnimationFrame(loopCursor);
   }
 
   /* ——— Accent from braces ——— */
@@ -129,7 +149,11 @@
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closePanels();
+    if (e.key === "Escape") {
+      const activeBrace = document.querySelector(".sig-brace.is-active");
+      closePanels();
+      if (activeBrace) activeBrace.focus();
+    }
   });
 
   /* ——— Reveal on scroll ——— */
@@ -243,20 +267,22 @@
     const ctx = canvas.getContext("2d");
     let w = 0, h = 0, particles = [], raf = 0;
 
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
     function resize() {
       const rect = canvas.parentElement.getBoundingClientRect();
-      w = canvas.width = Math.floor(rect.width * devicePixelRatio);
-      h = canvas.height = Math.floor(rect.height * devicePixelRatio);
+      w = canvas.width = Math.floor(rect.width * dpr);
+      h = canvas.height = Math.floor(rect.height * dpr);
       canvas.style.width = rect.width + "px";
       canvas.style.height = rect.height + "px";
-      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     function spawn() {
       const count = Math.min(70, Math.floor((w * h) / 18000));
       particles = Array.from({ length: count }, () => ({
-        x: Math.random() * (w / devicePixelRatio),
-        y: Math.random() * (h / devicePixelRatio),
+        x: Math.random() * (w / dpr),
+        y: Math.random() * (h / dpr),
         r: 0.6 + Math.random() * 1.8,
         vx: (Math.random() - 0.5) * 0.35,
         vy: (Math.random() - 0.5) * 0.35,
@@ -266,8 +292,8 @@
     }
 
     function tick() {
-      const cw = w / devicePixelRatio;
-      const ch = h / devicePixelRatio;
+      const cw = w / dpr;
+      const ch = h / dpr;
       ctx.clearRect(0, 0, cw, ch);
       for (const p of particles) {
         p.x += p.vx;
@@ -299,9 +325,26 @@
     resize();
     spawn();
     tick();
+
+    let resizeTimer = null;
     window.addEventListener("resize", () => {
-      resize();
-      spawn();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        resize();
+        spawn();
+      }, 180);
     }, { passive: true });
+
+    if ("IntersectionObserver" in window) {
+      const heroObserver = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && !raf) {
+          raf = requestAnimationFrame(tick);
+        } else if (!entries[0].isIntersecting && raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      }, { threshold: 0 });
+      heroObserver.observe(canvas);
+    }
   }
 })();
