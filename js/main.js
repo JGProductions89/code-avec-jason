@@ -73,8 +73,12 @@
     let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
     let dots = [];
     let codeLines = [];
+    let bursts = [];
     let accent = "none";
     let raf = null;
+    let lastTs = 0;
+
+    const GLYPHS = "01".split("");
 
     const CODE_SNIPPETS = [
       "{ }", "</>", "const", "let", "=>", "fn()", "if ()", "async",
@@ -129,7 +133,38 @@
       return `rgba(255,255,255,${a})`;
     };
 
-    const tick = () => {
+    /* ---- Gerbes d'explosion (0/1) au survol des accolades ---- */
+    const mixColor = (t, a) => {
+      const blue = [0, 162, 255];
+      const violet = [179, 0, 255];
+      const c = accentColor();
+      const aCol = c || blue;
+      const bCol = c ? (accent === "blue" ? violet : blue) : violet;
+      const r = Math.round(aCol[0] + (bCol[0] - aCol[0]) * t);
+      const g = Math.round(aCol[1] + (bCol[1] - aCol[1]) * t);
+      const b = Math.round(aCol[2] + (bCol[2] - aCol[2]) * t);
+      return `rgba(${r},${g},${b},${a})`;
+    };
+
+    const pulse = (x, y) => {
+      if (prefersReduced) return;
+      for (let i = 0; i < 26; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const sp = 1 + Math.random() * 3.4;
+        bursts.push({
+          x, y,
+          vx: Math.cos(ang) * sp,
+          vy: Math.sin(ang) * sp - 0.6,
+          life: 38 + Math.random() * 20,
+          t: Math.random(),
+          ch: GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+        });
+      }
+    };
+
+    window.__pulse = pulse;
+
+    const tick = (ts) => {
       ctx.clearRect(0, 0, w, h);
 
       for (const d of dots) {
@@ -175,6 +210,24 @@
         ctx.fillText(l.text, l.x, l.y);
       }
 
+      // gerbes d'illumination (explosions de code)
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts || performance.now();
+      for (let b = bursts.length - 1; b >= 0; b--) {
+        const p = bursts[b];
+        p.x += p.vx * dt * 60;
+        p.y += p.vy * dt * 60;
+        p.vy += 0.04;
+        p.life--;
+        if (p.life <= 0) {
+          bursts.splice(b, 1);
+          continue;
+        }
+        ctx.font = "13px 'JetBrains Mono', monospace";
+        ctx.fillStyle = mixColor(p.t, Math.min(0.85, p.life / 40));
+        ctx.fillText(p.ch, p.x, p.y);
+      }
+
       raf = requestAnimationFrame(tick);
     };
 
@@ -216,6 +269,17 @@
       if (panel) {
         panel.classList.add("is-open");
         brace.setAttribute("aria-expanded", "true");
+      }
+      // Explosion de code au centre de l'accolade
+      if (typeof window.__pulse === "function") {
+        const r = brace.getBoundingClientRect();
+        const canvasEl = document.getElementById("particles");
+        if (canvasEl) {
+          const cr = canvasEl.getBoundingClientRect();
+          const x = r.left + r.width / 2 - cr.left;
+          const y = r.top + r.height / 2 - cr.top;
+          window.__pulse(x, y);
+        }
       }
     };
 
@@ -327,6 +391,9 @@
         print("contact  → coordonnées", "cmd");
         print("theme    → bascule clair / sombre", "cmd");
         print("whoami   → qui êtes-vous ?", "cmd");
+        print("dir      → affiche l'arborescence du projet", "cmd");
+        print("tree     → affiche l'arborescence du projet", "cmd");
+        print("ls       → alias de dir", "cmd");
         print("clear    → efface la console", "cmd");
       },
       web: () => {
@@ -345,6 +412,26 @@
       },
       whoami: () => print("visiteur curieux — bienvenue dans l'univers de Jason { }", "ok"),
       jason: () => print("Jason dit : l'accolade est toujours ouverte { }", "ok"),
+      dir: () => {
+        print("Répertoire : C:\\Users\\Jason\\projets\\code-avec-jason", "muted");
+        print("│", "tree");
+        print("├── .github\\", "tree");
+        print("│   └── workflows\\", "tree");
+        print("│       └── deploy-pages.yml", "tree");
+        print("├── assets\\", "tree");
+        print("│   ├── favicon.png", "tree");
+        print("│   └── logo-code-avec-jason.jpg.jpeg", "tree");
+        print("├── css\\", "tree");
+        print("│   └── style.css", "tree");
+        print("├── js\\", "tree");
+        print("│   └── main.js", "tree");
+        print("├── index.html", "tree");
+        print("└── README.md", "tree");
+        print("", "muted");
+        print("5 dossiers · 6 fichiers", "ok");
+      },
+      tree: () => COMMANDS.dir(),
+      ls: () => COMMANDS.dir(),
       clear: () => { outputEl.innerHTML = ""; },
       theme: () => {
         const next = body.classList.contains("theme-light") ? "dark" : "light";
@@ -523,89 +610,8 @@
       setTimeout(() => {
         copyBtn.textContent = "Copier";
         copyBtn.classList.remove("is-copied");
-      }, 2200);
+      }, 2000);
     });
-  }
-
-  /* ---------------- Curseur personnalisé + effet magnétique ---------------- */
-  const finePointer = window.matchMedia("(pointer: fine)").matches;
-
-  if (!prefersReduced && finePointer) {
-    const dot = document.querySelector(".cursor-dot");
-    const ring = document.querySelector(".cursor-ring");
-
-    if (dot && ring) {
-      let mouseX = -100;
-      let mouseY = -100;
-      let ringX = -100;
-      let ringY = -100;
-      let cursorStarted = false;
-
-      const placeRing = () => {
-        ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
-      };
-
-      document.addEventListener("mousemove", (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
-        if (!cursorStarted) {
-          cursorStarted = true;
-          ringX = mouseX;
-          ringY = mouseY;
-          placeRing();
-          document.documentElement.classList.add("custom-cursor-ready");
-        }
-      }, { passive: true });
-
-      const animateCursor = () => {
-        ringX += (mouseX - ringX) * 0.12;
-        ringY += (mouseY - ringY) * 0.12;
-        if (Math.abs(mouseX - ringX) > 0.05 || Math.abs(mouseY - ringY) > 0.05) {
-          placeRing();
-        }
-        requestAnimationFrame(animateCursor);
-      };
-      requestAnimationFrame(animateCursor);
-
-      document.documentElement.addEventListener("mouseleave", () => {
-        document.documentElement.classList.remove("custom-cursor-ready");
-      });
-      document.documentElement.addEventListener("mouseenter", () => {
-        if (cursorStarted) document.documentElement.classList.add("custom-cursor-ready");
-      });
-
-      const hoverElements = document.querySelectorAll(
-        "a, button, .btn, .card, .project-card, .xp-card, .sig-card"
-      );
-      hoverElements.forEach((el) => {
-        el.addEventListener("mouseenter", () => ring.classList.add("hover"));
-        el.addEventListener("mouseleave", () => ring.classList.remove("hover"));
-      });
-
-      document.querySelectorAll(".brace, .sig-brace").forEach((el) => {
-        el.addEventListener("mouseenter", () => {
-          ring.classList.remove("hover");
-          ring.classList.add("brace-hover");
-        });
-        el.addEventListener("mouseleave", () => ring.classList.remove("brace-hover"));
-      });
-
-      document.addEventListener("mousedown", () => ring.classList.add("active"));
-      document.addEventListener("mouseup", () => ring.classList.remove("active"));
-
-      document.querySelectorAll(".magnetic-btn").forEach((btn) => {
-        btn.addEventListener("mousemove", (e) => {
-          const rect = btn.getBoundingClientRect();
-          const x = e.clientX - rect.left - rect.width / 2;
-          const y = e.clientY - rect.top - rect.height / 2;
-          btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
-        });
-        btn.addEventListener("mouseleave", () => {
-          btn.style.transform = "translate(0, 0)";
-        });
-      });
-    }
   }
 
   /* ---------------- Parallaxe légère du hero ---------------- */
